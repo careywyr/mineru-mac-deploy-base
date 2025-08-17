@@ -1,0 +1,27 @@
+services:
+  mineru-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      platforms:
+        - linux/arm64
+    container_name: mineru-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      OMP_NUM_THREADS: "6"
+      NUMEXPR_MAX_THREADS: "6"
+      MKL_NUM_THREADS: "6"
+    volumes:
+      - ./ms_models:/root/.cache/modelscope/hub/models
+      - ./models:/models
+      - ./data:/data
+      - ./mineru.json:/root/mineru.json
+
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/docs || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
